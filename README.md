@@ -4,11 +4,11 @@ Three medical-imaging machine-learning projects on a shared training engine. Eac
 
 | Project | Scope | Selected benchmark | Project repository |
 | --- | --- | --- | --- |
-| NIH ChestX-ray14 | 14 findings on frontal radiographs | 0.8103 macro AUROC, up from 0.8025 | [Chest X-ray classification](https://github.com/ThorsenH1/chest-xray14-ml) |
+| NIH ChestX-ray14 | 14 findings on frontal radiographs | 0.8350 macro AUROC on the official NIH test list | [Chest X-ray classification](https://github.com/ThorsenH1/chest-xray14-ml) |
 | CBIS-DDSM | Malignancy in a lesion-enriched mammography cohort | 0.8050 AUROC, up from 0.7468 | [Multi-view mammography](https://github.com/ThorsenH1/cbis-ddsm-mammography-ml) |
-| RSNA LumbarDISC | Three grades for 25 lumbar condition-level targets | 0.8740 macro AUROC and 0.4917 weighted log loss on five held-out folds | [Lumbar MRI grading](https://github.com/ThorsenH1/rsna-lumbar-spine-ml) |
+| RSNA LumbarDISC | Three grades for 25 lumbar condition-level targets | 0.8868 macro AUROC and 0.4734 weighted log loss on five held-out folds | [Lumbar MRI grading](https://github.com/ThorsenH1/rsna-lumbar-spine-ml) |
 
-[Discrimination experiments](docs/auroc.md) · [Extended model search](docs/model-search.md) · [Initial benchmarks](docs/results.md) · [Research sources](docs/research.md) · [Study guide](docs/study-guide.md)
+[Discrimination experiments](docs/auroc.md) · [Extended model search](docs/model-search.md) · [Initial benchmarks](docs/results.md) · [Research sources](docs/research.md)
 
 ## Shared engine
 
@@ -20,7 +20,7 @@ The project repositories pin this shared engine by commit. Each includes its own
 
 ## Install
 
-The experiments ran on Windows with Python 3.11, PyTorch 2.14.0, CUDA 12.6, and an NVIDIA RTX 2080 SUPER with 8 GiB VRAM. Training uses FP16 autocast, FP32 losses, and disk-backed pixel and embedding stores. [PyTorch AMP documentation](https://docs.pytorch.org/docs/2.14/amp.html)
+The reported experiments ran on Windows with Python 3.11, PyTorch 2.14.0, CUDA 12.6, and an NVIDIA RTX 2080 SUPER with 8 GiB VRAM. Training uses FP16 autocast, FP32 losses, and disk-backed pixel and embedding stores. [PyTorch AMP documentation](https://docs.pytorch.org/docs/2.14/amp.html)
 
 ~~~powershell
 python -m venv .venv
@@ -30,17 +30,19 @@ $p = '.\.venv\Scripts\python.exe'
 & $p -m pytest -q
 ~~~
 
+On Linux or macOS, use `$p = './.venv/bin/python'`. PowerShell 7 (`pwsh`) runs on all three platforms.
+
 The initial runs use the ImageNet ResNet-18 checkpoint under `hub/checkpoints/resnet18-f37072fd.pth`. The extended runs use local Hugging Face snapshots for `timm/efficientnet_b0.ra_in1k`, `timm/resnet50.a1_in1k`, `timm/vit_small_patch14_dinov2.lvd142m`, and `timm/resnet18.a1_in1k`. Preserve the standard `refs/main` and `snapshots/<revision>/model.safetensors` layout. [Torchvision weights](https://download.pytorch.org/models/resnet18-f37072fd.pth) · [DINOv2](https://arxiv.org/abs/2304.07193)
 
-Source datasets, trained parameters, and individual benchmark predictions are held locally. The public projects contain code, documentation, aggregate evidence, and synthetic examples. The models are research and education prototypes.
+Source datasets, trained parameters, and individual benchmark predictions are not included, because of dataset licences and file size. The public projects contain code, documentation, aggregate evidence, and synthetic examples. The models are research and education prototypes.
 
-## Reproduce the workstation runs
+## Reproduce the runs
 
-Use the commands below with your own data and weight paths as needed. Run GPU jobs sequentially.
+Download the three datasets from the sources linked in each project repository and extract them next to this repository (or change the paths below). Run GPU jobs one at a time.
 
 ~~~powershell
-$p = 'D:\rsna2024_work\envs\rsna\python.exe'
-$weights = 'D:\rsna2024_work\torch-cache'
+$p = './.venv/Scripts/python.exe'
+$weights = './weights/torch'
 $mammo = '../CBIS DDSM Breast Cancer Image Dataset'
 $spine = '../lumbar_spine_degenerative_classification'
 pwsh -File scripts/Run-Radiography.ps1 -Python $p -Weights $weights -Task chest -DataRoot ../chest_xray
@@ -51,7 +53,7 @@ pwsh -File scripts/Run-Spine.ps1 -Python $p -Weights $weights -DataRoot $spine
 For the historical MRI comparator, use the inputs listed in the [MRI methods](docs/lumbar.md). The extended search uses the first run's cohorts and local checkpoints and needs at least 20 GiB of additional disk space.
 
 ~~~powershell
-$search = 'D:\medimage_ml_search'
+$search = './search-artifacts'
 $hf = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.cache\huggingface\hub'
 New-Item -ItemType Directory -Path $search -Force | Out-Null
 & $p -m medimage.search_features pixels chest --cohort artifacts/cache/chest --root ../chest_xray --output "$search/pixels/chest"
@@ -66,7 +68,7 @@ The search ranks heads on inner development splits, refits finalists with two se
 Caches and long runs resume from their last saved boundary. Each Python module exposes its inputs through `--help`. For prediction, retain `selection.json` and its declared checkpoint roots.
 
 ~~~powershell
-& $p -m medimage.search_predict radiography --selection "$search/evaluation/chest/selection.json" --search "$search/runs/chest" --weights $hf --original artifacts --image 'C:\images\frontal.png' --output "$search/inference/new-chest.json"
+& $p -m medimage.search_predict radiography --selection "$search/evaluation/chest/selection.json" --search "$search/runs/chest" --weights $hf --original artifacts --image './my-images/frontal.png' --output "$search/inference/new-chest.json"
 ~~~
 
 For mammography, use the mammography selection and run directories and pass `--cc` and/or `--mlo` for the same breast. For MRI, use `medimage.search_predict spine` with an RSNA-format cohort and a matching first-round submission.

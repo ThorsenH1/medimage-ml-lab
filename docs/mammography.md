@@ -10,7 +10,7 @@ Patient grouping spans the mass and calcification tables. The cohort drops 31 pa
 
 The final cohort contains 1,039 training, 260 validation, and 336 test breasts. Model selection maximizes validation AUROC. The original recipes had different epoch budgets and showed overfitting after the first few epochs. The extended search evaluates four encoder/resolution profiles and fine-tunes the strongest new one from images.
 
-## Limitations and learning objectives
+## Limitations
 
 This is a retrospective, lesion-enriched cohort of digitized film mammograms. The endpoint and prevalence follow that sampling scheme. The projection, mass, and calcification subgroups describe model behavior within this cohort. [TCIA collection and descriptor](https://www.cancerimagingarchive.net/collection/cbis-ddsm/)
 
