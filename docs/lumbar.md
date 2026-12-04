@@ -29,14 +29,15 @@ The scorer pools predictions across folds and removes unavailable annotations wi
 
 ## Historical comparison
 
-The original workstation uses five historical checkpoints and their original OOF predictions. These are local inputs for the published comparison. The MRI project can also run independently with a newly trained localized reference.
+The published comparison uses five earlier reference checkpoints and their out-of-fold (OOF) predictions as the baseline. Point `$historical` at your own copy of those files, or skip this step: the MRI project also runs on its own with a newly trained localized reference.
 
 ~~~powershell
-$ref = 0..4 | ForEach-Object { "D:\rsna2024_work\runs\global_resnet18_v1_fold$_\best.pt" }
+$historical = './historical'
+$ref = 0..4 | ForEach-Object { "$historical/runs/global_resnet18_v1_fold$_/best.pt" }
 & $p -m medimage.spine_reference --root ../lumbar_spine_degenerative_classification --checkpoints @ref --trusted-legacy-format --output artifacts/baseline/global-reference.csv
-pwsh -File scripts/Run-Spine.ps1 -Python $p -Weights $weights -DataRoot ../lumbar_spine_degenerative_classification -BaselineOof 'D:\rsna2024_work\oof\global_resnet18_v1\oof_predictions.csv' -BaselineSubmission artifacts/baseline/global-reference.csv
+pwsh -File scripts/Run-Spine.ps1 -Python $p -Weights $weights -DataRoot ../lumbar_spine_degenerative_classification -BaselineOof "$historical/oof/global_resnet18_v1/oof_predictions.csv" -BaselineSubmission artifacts/baseline/global-reference.csv
 ~~~
 
-## Limitations and learning objectives
+## Limitations
 
 Axial selection favors coverage, while sagittal selection favors slice count. Truncated coverage, unusual anatomy, and acquisition differences affect the atlas. The project illustrates DICOM geometry, severity-aware scoring, nested validation, and how a paired comparison supports an ensemble decision. [Initial results](results.md) · [Extended search](model-search.md)

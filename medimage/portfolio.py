@@ -51,7 +51,7 @@ def predict_command(task: str) -> str:
                 '--search search-artifacts/runs/spine --weights $hf --root $data '
                 '--cache artifacts/cache/spine-test --localization artifacts/spine/localization '
                 '--incumbent artifacts/inference/spine.csv --output search-artifacts/inference/spine.csv')
-    images = "--image 'C:/images/frontal.png'" if task == 'chest' else "--cc 'C:/images/cc.jpg' --mlo 'C:/images/mlo.jpg'"
+    images = "--image './my-images/frontal.png'" if task == 'chest' else "--cc './my-images/cc.jpg' --mlo './my-images/mlo.jpg'"
     return (f'& $p -m medimage.search_predict radiography --selection search-artifacts/evaluation/{task}/selection.json '
             f'--search search-artifacts/runs/{task} --weights $hf --original artifacts {images} '
             f'--output search-artifacts/inference/{task}.json')
@@ -112,11 +112,11 @@ flowchart LR
     {diagram}
 ```
 
-The project uses a pinned [shared training engine]({ENGINE}) and has a task-specific runner. The published artifact contains source, aggregate benchmark results, and synthetic examples. Dataset files, checkpoints, and individual evaluation predictions stay in local storage.
+The project uses a pinned [shared training engine]({ENGINE}) and has a task-specific runner. The published artifact contains source, aggregate benchmark results, and synthetic examples. Dataset files, checkpoints, and individual evaluation predictions are not included, because of dataset licences and file size.
 
 ## Reproduce the experiment
 
-Use Python 3.11, PowerShell 7, and a CUDA-capable GPU. The original workstation used an RTX 2080 SUPER with 8 GiB VRAM.
+Use Python 3.11, PowerShell 7, and a CUDA-capable GPU. All reported results were produced on a single NVIDIA RTX 2080 SUPER with 8 GiB VRAM. On Linux or macOS, use `$p = './.venv/bin/python'` instead of the Windows path below; PowerShell 7 (`pwsh`) runs on all three platforms.
 
 ```powershell
 python -m venv .venv
@@ -125,12 +125,12 @@ $p = './.venv/Scripts/python.exe'
 & $p -m pip install -r requirements.txt
 ```
 
-Set the data and pretrained weight locations for your machine. The initial ResNet-18 weight directory uses `hub/checkpoints/resnet18-f37072fd.pth`. The Hugging Face cache uses `refs/main` and `snapshots/<revision>/model.safetensors`. {backbone} [Initial ResNet-18 weights](https://download.pytorch.org/models/resnet18-f37072fd.pth)
+Download the dataset from the source linked under [Dataset](#dataset) and extract it to `./data/{task}` (or any folder; just change `$data`). Pretrained weights go under `./weights`. The initial ResNet-18 weight directory uses `hub/checkpoints/resnet18-f37072fd.pth`. The Hugging Face cache uses `refs/main` and `snapshots/<revision>/model.safetensors`. {backbone} [Initial ResNet-18 weights](https://download.pytorch.org/models/resnet18-f37072fd.pth)
 
 ```powershell
-$data = 'D:/datasets/{task}'
-$torchCache = 'D:/models/torch'
-$hf = 'D:/models/huggingface/hub'
+$data = './data/{task}'
+$torchCache = './weights/torch'
+$hf = './weights/huggingface/hub'
 {run}
 ```
 

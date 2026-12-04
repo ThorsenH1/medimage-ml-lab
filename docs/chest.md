@@ -10,7 +10,7 @@ The final cohort has 76,084 training images from 24,643 patient IDs and 10,411 v
 
 The selection criterion averages macro AUROC and macro average precision. Each label receives logistic calibration fitted on validation. Evaluation reports ranking, calibration, acquisition-view and demographic subgroups, and patient-cluster bootstrap intervals. Validation-derived F1 thresholds describe benchmark behavior.
 
-## Limitations and learning objectives
+## Limitations
 
 Labels were extracted from reports. Acquisition view, equipment, and correlated findings can affect ranking. AP/PA, age, and sex analyses describe subgroup behavior on this dataset. The project illustrates how precision, prevalence, and repeated observations per patient affect interpretation. [NIH dataset](https://nihcc.app.box.com/v/ChestXray-NIHCC) · [RSNA data card](https://atlas.rsna.org/cards/66962171-1dcb-431d-89b0-08a561f1c8ed)
 
