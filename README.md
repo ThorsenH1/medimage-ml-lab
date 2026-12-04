@@ -1,5 +1,7 @@
 # MedImage ML Lab
 
+[![tests](https://github.com/ThorsenH1/medimage-ml-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/ThorsenH1/medimage-ml-lab/actions/workflows/tests.yml)
+
 Three medical-imaging machine-learning projects on a shared training engine. Each project covers dataset auditing, grouped splitting, GPU training, model selection, calibration, and inference from raw images.
 
 | Project | Scope | Selected benchmark | Project repository |
@@ -17,6 +19,17 @@ Three medical-imaging machine-learning projects on a shared training engine. Eac
 - [Lumbar MRI methods](docs/lumbar.md) covers DICOM geometry, nested landmark fitting, and the exact four-part RSNA metric.
 
 The project repositories pin this shared engine by commit. Each includes its own training entry point, aggregate performance, and a walkthrough from a synthetic image to the scored output. The radiography walkthroughs include regional blur probes. The MRI walkthrough shows the exact regions used by the grader.
+
+## How this was built
+
+I wrote this project together with AI coding agents. I decided what to test, split the work into small tasks and reviewed the code before it went in. The agents did most of the typing.
+
+The safeguards matter more than the tools:
+
+- Splits are grouped by patient, so the same person never appears in both training and test data.
+- Model choices are locked on inner development splits before the held-out benchmark is scored.
+- Every reported number was checked against the held-out predictions, not taken from an agent's summary.
+- The test suite runs on every push (CPU only, no datasets needed). Run it locally with `python -m pytest -q`.
 
 ## Install
 
